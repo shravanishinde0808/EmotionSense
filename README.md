@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # EmotionSense – Facial Expression Recognition System
 
 EmotionSense is a Python Flask application that uses OpenCV and a TensorFlow/Keras convolutional neural network to classify facial expressions from uploaded images or live webcam captures.
