@@ -1,0 +1,33 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EmotionSense – Facial Expression Recognition System</title>
+  <!-- <link rel="stylesheet" href="./static/style.css"> -->
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>EmotionSense – Facial Expression Recognition System</h1>
+    <div class="video-container">
+      <video id="video" autoplay muted></video>
+      <canvas id="canvas" style="display:none;"></canvas>
+    </div>
+    <div class="controls">
+      <input type="file" id="imageInput" accept="image/*">
+      <button onclick="startWebcam()">Start Webcam</button>
+      <button onclick="captureAndSend()">Capture & Analyze</button>
+    </div>
+    <div class="result-box">
+      <h2>Results:</h2>
+      <p id="emotionResult">Detected Emotion: --</p>
+      <p id="depressionResult">Depression Risk: --</p>
+    </div>
+    <p class="disclaimer">This is not a medical diagnosis tool. For informational purposes only.</p>
+  </div>
+</body>
+  <!-- <script src="./static/script.js"></script> -->
+   <script src="{{ url_for('static', filename='script.js') }}"></script>
+</html>
