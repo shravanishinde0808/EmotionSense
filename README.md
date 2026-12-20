@@ -12,6 +12,7 @@ EmotionSense is a local web application for classifying visible facial-expressio
 ## Table of Contents
 
 - [Project Overview](#project-overview)
+- [Project Highlights](#project-highlights)
 - [Key Features](#key-features)
 - [Technology Stack](#technology-stack)
 - [System Architecture](#system-architecture)
@@ -43,7 +44,13 @@ Project objectives:
 - Detect faces in a submitted image or captured webcam frame and classify each detected face into one of seven expression classes.
 - Show model scores and optional general wellness activities without presenting the output as a diagnosis.
 
-The project is an educational portfolio application, not a validated production, clinical, identity, or mental-health system. The model and dataset files in the development workspace are not included in Git.
+The project is an educational portfolio application, not a validated production, clinical, identity, or mental-health system.
+
+## Project Highlights
+
+- End-to-end browser-to-Flask image and webcam inference using a seven-class CNN.
+- Multi-face results with selectable predictions, bounding boxes, and class-score distributions.
+- A separate rule-based wellness module with optional external YouTube search links.
 
 ## Key Features
 
@@ -162,7 +169,7 @@ These counts describe the dataset currently present in the development workspace
 
 The training and validation directory loaders use grayscale images, target size 48×48, nearest-neighbor resizing, and `1/255` rescaling. The current directory loaders were executed and reported the counts and class indices shown above.
 
-**Dataset availability is not model provenance.** The existing model has no saved class-index mapping, training history, or dataset identity. The available files do not establish that this specific model was trained on the local 28,709-image directory. The `test/` directory is used as validation by the training script, so it is not an independent holdout set.
+**Dataset availability does not establish model provenance.** The existing model has no saved class-index mapping, training history, or dataset identity, so the available files do not prove it was trained on the local 28,709-image directory. The `test/` directory is used as validation by the training script, not as an independent holdout set.
 
 ## Model Training and Evaluation
 
@@ -176,7 +183,7 @@ The default output is `model/emotion_model_candidate.h5`, with a companion `.met
 python train_model.py
 ```
 
-Training requires a separately obtained, appropriately licensed dataset in the expected directory structure. It was not run as part of this README update.
+Training requires a separately obtained, appropriately licensed dataset in the expected directory structure. Training is optional; inference uses the model at `model/emotion_model.h5`.
 
 ### Evaluation
 
@@ -187,7 +194,7 @@ python evaluate_model.py --mode quick --seed 42 --per-class 50
 python evaluate_model.py --mode full
 ```
 
-A recorded quick run evaluated 350 selected validation images (50 per class) and reported **43.71% sample accuracy**. Per-class recall on that sample was Angry 32%, Disgust 20%, Fear 32%, Happy 74%, Neutral 44%, Sad 46%, and Surprise 58%. These are results for that selected sample and the current code mapping—not a general accuracy claim, independent test result, or guarantee of real-world webcam/image performance. The model's provenance and historical class mapping are unverified. The evaluation script's face-detection proxy uses tiny prepared validation images and does not substitute for testing the full-resolution application pipeline.
+A recorded quick run evaluated 350 selected validation images (50 per class) and reported **43.71% sample accuracy**. Per-class recall on that sample was Angry 32%, Disgust 20%, Fear 32%, Happy 74%, Neutral 44%, Sad 46%, and Surprise 58%. This result applies only to that sample and the current code mapping; it is not an independent test or a general/real-world accuracy estimate. The face-detection proxy in the evaluation script uses tiny prepared validation images, not the full-resolution application pipeline.
 
 ## Emotion Classes
 
@@ -203,7 +210,7 @@ The current model-index order is shared by `emotion_config.py`, the training and
 | 5 | `sad` | Sad |
 | 6 | `surprise` | Surprise |
 
-The local HDF5 artifact does not store semantic class names or a class-index mapping. The table documents the current code configuration, not independently verified historical training metadata for that artifact.
+The local HDF5 artifact does not store semantic class names or a class-index mapping. This table documents the current code configuration; the artifact's historical mapping is unverified.
 
 ## Wellness Recommendation Module
 
@@ -298,7 +305,7 @@ EmotionSense/
     └── dataset/              # Required only for training/evaluation
 ```
 
-The model, dataset, virtual environments, caches, local test images, and `PROJECT_ANALYSIS.md` are excluded from Git. The model and dataset must be obtained separately under terms that permit their use.
+The model, dataset, virtual environments, caches, and local test images are excluded from Git. Model and dataset setup is described below.
 
 ## Prerequisites and Installation
 
@@ -306,6 +313,13 @@ The model, dataset, virtual environments, caches, local test images, and `PROJEC
 - A compatible TensorFlow wheel for your operating system and CPU architecture.
 - A webcam for webcam analysis only.
 - The model file at `model/emotion_model.h5` before starting the application.
+
+Clone the repository and enter its directory:
+
+```bash
+git clone https://github.com/shravanishinde0808/EmotionSense.git
+cd EmotionSense
+```
 
 Create and activate a virtual environment from the repository root.
 
@@ -338,15 +352,17 @@ TensorFlow wheel availability varies by operating system and processor architect
 
 ## Model and Dataset Setup
 
-The existing local model is **10,111,040 bytes** and must be placed at:
+The model and dataset are not distributed with this repository. Their origins and redistribution rights have not been verified, and no download source is provided. No source-code `LICENSE` file is included.
+
+The local model artifact is **10,111,040 bytes** and must be placed at:
 
 ```text
 model/emotion_model.h5
 ```
 
-It is not distributed in this repository and is excluded from Git because its origin and redistribution rights have not been verified. This project provides no verified model download URL. Obtain a model only from a source whose terms permit your intended use. A fresh clone cannot run inference until a compatible model file is supplied.
+The model is excluded from Git. Obtain a compatible file only from a source whose terms permit your intended use. A fresh clone cannot run inference until the model is supplied.
 
-The dataset is also not distributed. To train, obtain an appropriately licensed dataset and arrange images as follows:
+To train, obtain an appropriately licensed dataset and arrange images as follows:
 
 ```text
 model/
@@ -427,13 +443,10 @@ The project maintainer has manually verified image upload, single- and multiple-
 
 ## Known Limitations
 
-- The recorded quick validation sample reported 43.71% sample accuracy; it is not representative of all users or an independent test. The model's training provenance and historical class mapping are not verified.
-- The dataset is imbalanced, and the model can confuse classes. No claim of calibrated probabilities or real-world accuracy is made.
+- The dataset is imbalanced, and the model can confuse classes; softmax scores are not calibrated measures of correctness.
 - Haar Cascade is a frontal-face detector and can miss faces or return false detections. Pose, occlusion, lighting, image quality, face size, and crop differences can affect results.
 - At most 10 detections are processed per image by default. Faces are not tracked across frames, and no temporal smoothing is applied.
 - Webcam analysis samples frames asynchronously rather than processing every camera frame. A camera, browser permission, supported browser APIs, and `localhost` or HTTPS are required.
-- The `test/` dataset split is used for validation, not as an independent final test set.
-- The model and dataset are local assets with unverified provenance and licensing. No source-code `LICENSE` file is included.
 
 ## Privacy and Responsible Use
 
