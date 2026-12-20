@@ -1,33 +1,270 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EmotionSense – Facial Expression Recognition System</title>
-  <!-- <link rel="stylesheet" href="./static/style.css"> -->
-   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <title>EmotionSense | Facial Expression Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <div class="container">
-    <h1>EmotionSense – Facial Expression Recognition System</h1>
-    <div class="video-container">
-      <video id="video" autoplay muted></video>
-      <canvas id="canvas" style="display:none;"></canvas>
+  <a class="skip-link" href="#main">Skip to analysis</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="EmotionSense home">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span>EmotionSense</span>
+      </a>
+      <span class="header-note">Facial expression analysis</span>
     </div>
-    <div class="controls">
-      <input type="file" id="imageInput" accept="image/*">
-      <button onclick="startWebcam()">Start Webcam</button>
-      <button onclick="captureAndSend()">Capture & Analyze</button>
+  </header>
+
+  <main id="main" class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">COMPUTER VISION · DEEP LEARNING</p>
+      <h1 id="page-title">Explore visible facial expressions.</h1>
+      <p class="intro-copy">Analyze a still image or start a live camera session. Results describe visible expression patterns, not a person's internal state.</p>
+    </section>
+
+    <div class="mode-tabs" role="tablist" aria-label="Analysis mode">
+      <button id="imageModeTab" class="mode-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="imageModePanel">
+        Image Analysis
+      </button>
+      <button id="webcamModeTab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="webcamModePanel" tabindex="-1">
+        Live Webcam
+      </button>
     </div>
-    <div class="result-box">
-      <h2>Results:</h2>
-      <p id="emotionResult">Detected Emotion: --</p>
-      <p id="depressionResult">Depression Risk: --</p>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">INPUT</p>
+            <h2 id="input-heading">Choose a source</h2>
+          </div>
+          <span class="privacy-note"><span class="privacy-dot"></span>Server processing</span>
+        </div>
+
+        <section id="imageModePanel" class="mode-panel" role="tabpanel" aria-labelledby="imageModeTab">
+          <div id="imageDropZone" class="drop-zone" role="group" aria-label="Image upload area">
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Drop an image here</h3>
+            <p>or browse your device</p>
+            <button id="uploadImageButton" class="button button-primary" type="button">Upload Image</button>
+            <p class="upload-hint">JPG or PNG · Up to 20 MB · Select Analyze Image to run analysis</p>
+            <p class="upload-hint">When analyzed, a prepared image copy is sent to the configured EmotionSense server for in-memory processing. This app does not save it.</p>
+          </div>
+          <input id="imageInput" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-label="Choose a JPG or PNG image">
+
+          <div id="imageWorkspace" hidden>
+            <div id="imageStage" class="media-stage image-stage">
+              <div id="imageVisualFrame" class="visual-frame">
+                <img id="imagePreview" alt="Selected image preview">
+                <canvas id="imageOverlay" class="face-overlay" aria-hidden="true"></canvas>
+              </div>
+            </div>
+            <div class="media-caption">
+              <div>
+                <p id="imageFilename" class="file-name"></p>
+                <p id="imageDimensions" class="file-dimensions"></p>
+              </div>
+              <span class="format-tag">IMAGE</span>
+            </div>
+            <div class="action-row">
+              <button id="analyzeImageButton" class="button button-primary" type="button">Analyze Image</button>
+              <button id="changeImageButton" class="button button-secondary" type="button">Change Image</button>
+              <button id="clearImageButton" class="button button-quiet" type="button">Clear</button>
+            </div>
+          </div>
+          <p id="imageStatus" class="status-line" role="status" aria-live="polite">Choose a JPG or PNG to get started.</p>
+        </section>
+
+        <section id="webcamModePanel" class="mode-panel" role="tabpanel" aria-labelledby="webcamModeTab" hidden>
+          <div id="webcamPlaceholder" class="media-placeholder">
+            <div class="camera-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M14.5 8.5h2.25A2.25 2.25 0 0 1 19 10.75v5.5a2.25 2.25 0 0 1-2.25 2.25h-9.5A2.25 2.25 0 0 1 5 16.25v-5.5A2.25 2.25 0 0 1 7.25 8.5H9m2-4v7m0 0L8.5 9m2.5 2.5L13.5 9m5.25 2.25 3.25-2v9l-3.25-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Your camera is off</h3>
+            <p>Start the camera when you're ready. Analysis will not begin until you start it.</p>
+          </div>
+          <div id="webcamStage" class="media-stage webcam-stage" hidden>
+            <div class="visual-frame webcam-visual-frame">
+              <video id="webcamVideo" autoplay muted playsinline aria-label="Live camera preview"></video>
+              <canvas id="webcamOverlay" class="face-overlay" aria-hidden="true"></canvas>
+            </div>
+          </div>
+          <div class="camera-status-row">
+            <span id="cameraStatusIndicator" class="status-indicator" aria-hidden="true"></span>
+            <p id="cameraStatus" role="status" aria-live="polite">Camera is off.</p>
+          </div>
+          <div class="action-row camera-actions">
+            <button id="startCameraButton" class="button button-primary" type="button">Start Camera</button>
+            <button id="startAnalysisButton" class="button button-primary" type="button" hidden>Start Analysis</button>
+            <button id="pauseAnalysisButton" class="button button-secondary" type="button" hidden>Pause Analysis</button>
+            <button id="resumeAnalysisButton" class="button button-primary" type="button" hidden>Resume Analysis</button>
+            <button id="stopCameraButton" class="button button-quiet" type="button" hidden>Stop Camera</button>
+          </div>
+          <p class="upload-hint">Camera access is requested in your browser. Analyzed frames are sent to the configured EmotionSense server for in-memory processing; this app does not save them.</p>
+        </section>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">ANALYSIS</p>
+            <h2 id="results-heading">Expression results</h2>
+          </div>
+          <span id="resultStatusBadge" class="result-badge">Ready</span>
+        </div>
+        <p id="resultStatusMessage" class="result-status-message" role="status" aria-live="polite">Choose an image or start a camera session to see results.</p>
+        <div id="resultsEmpty" class="results-empty">
+          <span class="empty-mark" aria-hidden="true">—</span>
+          <p>Predictions will appear here</p>
+          <span>Scores are model probabilities, not accuracy measurements.</span>
+        </div>
+        <div id="resultsContent" hidden>
+          <div class="face-count-row">
+            <span id="faceCountText">0 faces</span>
+            <span class="temporary-id-note">Temporary face labels only</span>
+          </div>
+          <div id="faceSelector" class="face-selector" aria-label="Select a detected face" hidden></div>
+          <div class="prediction-card">
+            <p class="prediction-label">Predicted expression</p>
+            <div class="prediction-main">
+              <h3 id="expressionName">—</h3>
+              <div class="confidence-value">
+                <strong id="confidenceValue">—</strong>
+                <span>model confidence</span>
+              </div>
+            </div>
+            <p id="lowConfidenceNotice" class="uncertainty-note" hidden>
+              <strong>Uncertain result.</strong> <span id="lowConfidenceText">This score is below the configured heuristic threshold. Try a clearer, front-facing image.</span>
+            </p>
+          </div>
+          <div class="scores-section">
+            <div class="scores-heading">
+              <h4>Class score distribution</h4>
+              <span>Seven expressions</span>
+            </div>
+            <ul id="scoreDistribution" class="score-list" aria-label="Expression class score distribution"></ul>
+          </div>
+          <div id="wellnessInvitation" class="wellness-invitation" hidden>
+            <p id="wellnessInvitationText"></p>
+            <button id="openWellnessFromPrediction" class="text-button" type="button">Explore wellness activities</button>
+          </div>
+        </div>
+      </section>
     </div>
-    <p class="disclaimer">This is not a medical diagnosis tool. For informational purposes only.</p>
+
+    <section id="wellnessSpace" class="wellness-section" aria-labelledby="wellness-heading" hidden>
+      <div class="wellness-heading">
+        <div>
+          <p class="section-kicker">WELLNESS</p>
+          <h2 id="wellness-heading">Your Wellness Space</h2>
+          <p class="wellness-subtitle">Wellness activities selected from the current facial-expression analysis.</p>
+        </div>
+      </div>
+
+      <div class="wellness-summary" aria-live="polite">
+        <div>
+          <p class="section-kicker">RECOMMENDED</p>
+          <h3 id="recommendationHeading">Expression-based activities</h3>
+          <p id="recommendationSummary"></p>
+        </div>
+      </div>
+
+      <div id="activityFilters" class="activity-filters" aria-label="Filter wellness activities">
+        <button type="button" class="filter-button is-active" data-category="all" aria-pressed="true">All Activities</button>
+        <button type="button" class="filter-button" data-category="Breathing" aria-pressed="false">Breathing</button>
+        <button type="button" class="filter-button" data-category="Yoga and Stretching" aria-pressed="false">Yoga and Stretching</button>
+        <button type="button" class="filter-button" data-category="Mindfulness" aria-pressed="false">Mindfulness</button>
+        <button type="button" class="filter-button" data-category="Everyday Self-Care" aria-pressed="false">Everyday Self-Care</button>
+      </div>
+
+      <div id="activityGrid" class="activity-grid"></div>
+      <p id="activityEmpty" class="activity-empty" role="status" hidden>No activities are available for this recommendation right now. Try another expression or check back later.</p>
+      <button id="showAllActivities" class="button button-secondary wellness-more" type="button" hidden>View More Activities</button>
+
+      <div class="wellness-disclaimer">
+        <strong>General wellness support</strong>
+        <p>EmotionSense classifies visible facial expression patterns and provides optional general wellness activities. It cannot determine your internal emotional state, diagnose mental health conditions or replace professional medical advice. If distress feels persistent or overwhelming, consider speaking with a qualified professional or trusted person.</p>
+      </div>
+    </section>
+
+    <section class="how-section" aria-labelledby="how-heading">
+      <div class="how-heading">
+        <p class="section-kicker">THE PROCESS</p>
+        <h2 id="how-heading">From pixels to expression scores</h2>
+      </div>
+      <ol class="process-list">
+        <li><span class="step-number">01</span><strong>Image or camera</strong><span>Choose a still image or start a live session.</span></li>
+        <li><span class="step-number">02</span><strong>Face detection</strong><span>OpenCV locates visible facial regions.</span></li>
+        <li><span class="step-number">03</span><strong>Preprocessing</strong><span>Faces are cropped and normalized for the model.</span></li>
+        <li><span class="step-number">04</span><strong>CNN classification</strong><span>The trained network returns seven class scores.</span></li>
+        <li><span class="step-number">05</span><strong>Results</strong><span>Predictions and model scores are shown for each face.</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="disclaimer">EmotionSense classifies visible facial expression patterns using a machine learning model. Predictions are estimates and do not determine a person's internal emotional state or mental health.</p>
+      <p class="technology-line">Python · Flask · OpenCV · TensorFlow / Keras</p>
+    </div>
+  </footer>
+  <div id="activityModal" class="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activityModalTitle" hidden>
+    <div class="activity-modal-backdrop" data-modal-close></div>
+    <div class="activity-modal-panel" role="document">
+      <button id="closeActivityModal" class="modal-close" type="button" aria-label="Close activity">&times;</button>
+      <p id="activityModalCategory" class="section-kicker"></p>
+      <h2 id="activityModalTitle"></h2>
+      <p id="activityModalPurpose" class="activity-purpose"></p>
+      <ol id="activityModalSteps" class="activity-steps"></ol>
+      <div id="activityModalTutorial" class="activity-modal-tutorial"></div>
+      <div id="breathingExercise" class="breathing-exercise" hidden>
+        <div class="breathing-controls">
+          <label for="breathingDuration">Duration</label>
+          <select id="breathingDuration">
+            <option value="60">1 minute</option>
+            <option value="120" selected>2 minutes</option>
+            <option value="180">3 minutes</option>
+            <option value="300">5 minutes</option>
+          </select>
+        </div>
+        <label class="natural-rhythm"><input id="naturalBreathing" type="checkbox"> Natural comfortable pace</label>
+        <div id="breathingCircle" class="breathing-circle" aria-live="polite">
+          <span id="breathingPhase">Ready</span>
+          <strong id="breathingCountdown">2:00</strong>
+        </div>
+        <div class="breathing-buttons">
+          <button id="breathingStart" class="button button-primary" type="button">Start</button>
+          <button id="breathingPause" class="button button-secondary" type="button" hidden>Pause</button>
+          <button id="breathingResume" class="button button-primary" type="button" hidden>Resume</button>
+          <button id="breathingReset" class="button button-quiet" type="button">Reset</button>
+        </div>
+      </div>
+      <div id="groundingExercise" class="grounding-exercise" hidden>
+        <p id="groundingStepText"></p>
+        <div class="grounding-buttons">
+          <button id="groundingSkip" class="button button-secondary" type="button">Skip or adapt</button>
+          <button id="groundingNext" class="button button-primary" type="button">Next</button>
+        </div>
+      </div>
+      <div id="journalExercise" class="journal-exercise" hidden>
+        <p>Optional prompts. Your entries are not saved or sent anywhere.</p>
+        <textarea id="journalEntry" rows="5" aria-label="Optional journal entry" placeholder="Write only what you are comfortable sharing..."></textarea>
+      </div>
+      <p id="activityModalPrecautions" class="activity-precautions"></p>
+      <button id="modalBackButton" class="button button-secondary" type="button">Back</button>
+    </div>
   </div>
+  <script src="{{ url_for('static', filename='wellness.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </body>
-  <!-- <script src="./static/script.js"></script> -->
-   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </html>

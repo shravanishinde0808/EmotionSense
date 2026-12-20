@@ -6,19 +6,90 @@ env/
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Local model and dataset assets
 /model/dataset/
 /model/emotion_model.h5
+/model/*.h5
+/model/*.keras
+/model/*.onnx
+/model/*.tflite
+/model/*.pt
+/model/*.pth
+/model/*.pb
+/model/saved_model/
+/model/*.ckpt*
+/model/*.index
+/model/*.data-*
+/model/*.metadata.json
+/model/checkpoints/
+/model/dataset*.zip
+/model/dataset*.tar
+/model/dataset*.tar.gz
+/model/dataset*.7z
+/model/dataset*.rar
+/dataset*.zip
+/dataset*.tar
+/dataset*.tar.gz
+/dataset*.7z
+/dataset*.rar
 
-# Local environment and secret files
+# Local browser and test artifacts
+/browser-artifacts/
+/playwright-report/
+/screenshots/
+/test-images/
+/test-results/
+/local-test-images/
+/test_images/
+/personal-images/
+/private-images/
+
+# Local environment, credentials, and private keys
 .env
 .env.*
+*.env
+credentials.*
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+.pypirc
+.aws/
+.ssh/
+
+# Local analysis notes
+/PROJECT_ANALYSIS.md
+
+# Local personal photos, webcam captures, and test images.
+# Force-add only image assets intentionally licensed for this project.
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.bmp
+*.tif
+*.tiff
+*.heic
 
 # Logs and temporary files
 *.log
 *.tmp
+*.temp
+*.bak
+*.swp
+*~
 
 # IDE-specific local configuration
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
